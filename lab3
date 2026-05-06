@@ -1,0 +1,265 @@
+#include <iostream>
+#include <string>
+#include <cctype>
+#include <iomanip>
+using namespace std;
+
+const int N=10;
+
+class Osoba{
+private:
+    int indeks;
+    string imie;
+    string nazwisko;
+public:
+    int setImie(string val){
+        if(val.length()<2) return -1;
+        for(int i=0;i<val.length();i++){
+            if(!isalpha(val[i])) 
+                return -1;
+        }
+        imie=val;
+        return 0;
+    }
+    string getImie(){ return imie; }
+
+    int setNazwisko(string val){
+        if(val.length()<2) return -1;
+        for(int i=0;i<val.length();i++){
+            if(!isalpha(val[i])) 
+                return -1;
+        }
+        nazwisko=val;
+        return 0;
+    }
+    string getNazwisko(){ return nazwisko; }
+
+    int setIndeks(int val){
+        if(val>1000000 || val<100000) return -1;
+        indeks=val;
+        return 0;
+    }
+    int getIndeks(){ return indeks; }
+};
+
+class ListaObecnosci{
+public:
+    bool tabObecnosc[N]={0};
+    Osoba* osobyTab[N]={nullptr};
+};
+
+class InterfejsUzytkownika{
+private:
+    Osoba* osobyTab;
+    ListaObecnosci* tabList;
+    int ileosob;
+    int ilelist;
+
+    void dodajOsobe(Osoba osobaPom){
+        for(int i=0;i<N;i++){
+            if(tabList[0].osobyTab[i]==nullptr){
+                tabList[0].osobyTab[i]=new Osoba;
+                *tabList[0].osobyTab[i]=osobaPom;
+                break;
+            }
+        }
+    }
+
+    void ustawObecnosc(Osoba osobaPom, bool obecnosc){
+        for(int i=0;i<N;i++){
+            if(tabList[0].osobyTab[i]!=nullptr &&
+               tabList[0].osobyTab[i]->getNazwisko()==osobaPom.getNazwisko() &&
+               tabList[0].osobyTab[i]->getImie()==osobaPom.getImie()){
+
+                tabList[0].tabObecnosc[i]=obecnosc;
+                break;
+            }
+        }
+    }
+
+    void usunOsobe(Osoba osobaPom){
+        for(int i=0;i<N;i++){
+            if(tabList[0].osobyTab[i]!=nullptr &&
+               tabList[0].osobyTab[i]->getNazwisko()==osobaPom.getNazwisko() &&
+               tabList[0].osobyTab[i]->getImie()==osobaPom.getImie()){
+
+                delete tabList[0].osobyTab[i];
+
+                for(int j=i;j<N-1;j++){
+                    tabList[0].osobyTab[j]=tabList[0].osobyTab[j+1];
+                    tabList[0].tabObecnosc[j]=tabList[0].tabObecnosc[j+1];
+                }
+
+                tabList[0].osobyTab[N-1]=nullptr;
+                tabList[0].tabObecnosc[N-1]=false;
+                break;
+            }
+        }
+    }
+
+    void edytujOsobe(Osoba osobaPom, Osoba osobaEdycja){
+        for(int i=0;i<N;i++){
+            if(tabList[0].osobyTab[i]!=nullptr &&
+               tabList[0].osobyTab[i]->getNazwisko()==osobaPom.getNazwisko() &&
+               tabList[0].osobyTab[i]->getImie()==osobaPom.getImie()){
+
+                *tabList[0].osobyTab[i]=osobaEdycja;
+                break;
+            }
+        }
+    }
+
+    void drukuj(){
+        cout<<"\nTablica obecnosci"<<endl;
+        cout<<setw(5)<<"Nr"
+            <<setw(10)<<"Indeks"
+            <<setw(15)<<"Imie"
+            <<setw(15)<<"Nazwisko"
+            <<setw(12)<<"Status"<<endl;
+
+        for(int i=0;i<N;i++){
+            if(tabList[0].osobyTab[i]!=nullptr){
+                cout<<setw(5)<<i+1
+                    <<setw(10)<<tabList[0].osobyTab[i]->getIndeks()
+                    <<setw(15)<<tabList[0].osobyTab[i]->getImie()
+                    <<setw(15)<<tabList[0].osobyTab[i]->getNazwisko()
+                    <<setw(12)<<(tabList[0].tabObecnosc[i]?"obecny":"nieobecny")
+                    <<endl;
+            }
+        }
+    }
+
+public:
+    InterfejsUzytkownika(Osoba* osobyTab, ListaObecnosci* tabList){
+        this->osobyTab = osobyTab; // jedyne miejsce gdzie byłoby potrzebne
+        this->tabList = tabList;
+        ileosob=N;
+        ilelist=2;
+    }
+
+    void petla(){
+        int pom,p=1;
+        bool obecnosc;
+
+        do{
+        cout<<"\nCo chcesz zrobic?";
+        cout<<"\n1 - dodaj osobe";
+        cout<<"\n2 - ustaw obecnosc";
+        cout<<"\n3 - wydrukuj";
+        cout<<"\n4 - edytuj dane osoby";
+        cout<<"\n5 - usun osobe";
+        cout<<"\n6 - zakoncz"<<endl;
+
+        cin>>pom;
+
+        switch(pom){
+            case 1:
+                {
+                    string im, naz;
+                    Osoba osobaPom;
+                    int ind;
+                    cout<<"\npodaj imie: "; cin>>im;
+                    cout<<"\npodaj nazwisko: "; cin>>naz;
+                    cout<<"\npodaj indeks: "; cin>>ind;
+
+                    osobaPom.setImie(im);
+                    osobaPom.setNazwisko(naz);
+                    osobaPom.setIndeks(ind);
+
+                    dodajOsobe(osobaPom);
+                }
+                break;
+
+            case 2:
+                {
+                    string im, naz;
+                    Osoba osobaPom;
+                    cout<<"\nPodaj nazwisko: ";
+                    cin>>naz;
+                    cout<<"\nPodaj imie: ";
+                    cin>>im;
+
+                    osobaPom.setNazwisko(naz);
+                    osobaPom.setImie(im);
+
+                    cout<<"\npodaj obecnosc(1-obecny, 0-nieobecny): ";
+                    cin>> obecnosc;
+
+                    ustawObecnosc(osobaPom,obecnosc);
+                }
+                break;
+
+            case 3:
+                drukuj();
+                break;
+
+            case 4:
+                {
+                    string im, naz;
+                    Osoba osobaPom, osobaEdycja;
+                    cout<<"\nPodaj nazwisko osoby do edycji: ";
+                    cin>>naz;
+                    cout<<"\nPodaj imie osoby do edycji: ";
+                    cin>>im;
+
+                    osobaPom.setNazwisko(naz);
+                    osobaPom.setImie(im);
+
+                    cout<<"\n\nPodaj dane do zmiany: ";
+
+                    cout<<"\nnazwisko :";
+                    cin>>naz;
+                    cout<<"\nimie: ";
+                    cin>>im;
+                    cout<<"\nindeks: ";
+                    int ind;
+                    cin>>ind;
+
+                    osobaEdycja.setNazwisko(naz);
+                    osobaEdycja.setImie(im);
+                    osobaEdycja.setIndeks(ind);
+
+                    edytujOsobe(osobaPom,osobaEdycja);
+                }
+                break;
+
+            case 5:
+                {
+                    string im, naz;
+                    Osoba osobaPom;
+                    cout<<"\nPodaj nazwisko osoby do usuniecia: ";
+                    cin>>naz;
+                    cout<<"\nPodaj imie osoby do usuniecia: ";
+                    cin>>im;
+
+                    osobaPom.setNazwisko(naz);
+                    osobaPom.setImie(im);
+
+                    usunOsobe(osobaPom);
+                }
+                break;
+
+            case 6:
+                {
+                    p=0;
+                    break;
+                }
+
+            default:
+                cout<<"\nPodano nieodpowiednia opcje!"<<endl;
+        }
+
+        }while(p);
+    }
+};
+
+int main()
+{
+    Osoba osobyTab[N];
+    ListaObecnosci tabList[2];
+
+    InterfejsUzytkownika ui(osobyTab, tabList);
+    ui.petla();
+
+    return 0;
+}
